@@ -17,13 +17,16 @@ Query Nesty's production Supabase Postgres database for reports and analytics.
 
 Project ref: `wopsrjfdaovlyibivijl` (https://wopsrjfdaovlyibivijl.supabase.co)
 
-Queries run through the Supabase Management API. The personal access token lives in the project root `.env` file as `SUPABASE_ACCESS_TOKEN` (gitignored — never print the token).
+Two paths. Check Option A first (one grep); if the token isn't there, go straight to Option B — do **not** hunt for tokens in other files or the macOS keychain (keychain reads are blocked in auto mode).
 
-Run queries with the Bash tool like this (heredoc avoids quoting problems with SQL):
+Path note: gitignored files like `.env.local` exist only in the **main checkout** — `/Users/tomargov/Projects/Babu Media/Nesty/nesty-web/.env.local` — not in worktrees.
+
+### Option A — Management API token (if present)
+
+If `nesty-web/.env.local` (main checkout) contains `SUPABASE_ACCESS_TOKEN`, query the Management API directly (never print the token):
 
 ```bash
-cd "C:\Users\User\Desktop\cursor projects\nesty\Nesty"
-TOKEN=$(grep '^SUPABASE_ACCESS_TOKEN=' .env | cut -d= -f2)
+TOKEN=$(grep '^SUPABASE_ACCESS_TOKEN=' "/Users/tomargov/Projects/Babu Media/Nesty/nesty-web/.env.local" | cut -d= -f2)
 curl -s -X POST "https://api.supabase.com/v1/projects/wopsrjfdaovlyibivijl/database/query" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
@@ -32,9 +35,54 @@ curl -s -X POST "https://api.supabase.com/v1/projects/wopsrjfdaovlyibivijl/datab
 EOF
 ```
 
-The response is a JSON array of row objects. If you get `401`/`Unauthorized`, the token is missing or expired — tell the user to create one at https://supabase.com/dashboard/account/tokens and put it in `.env` as `SUPABASE_ACCESS_TOKEN=sbp_...`.
+Response is a JSON array of row objects. On `401`, the token expired — fall back to Option B and tell the user they can mint a new one at https://supabase.com/dashboard/account/tokens and put it in `nesty-web/.env.local` as `SUPABASE_ACCESS_TOKEN=sbp_...`.
 
-Note: the SQL goes inside a JSON string, so use single quotes in SQL freely, but escape any double quotes as `\"` and keep the query on one line (or use `\n`).
+As of 2026-07-05 this token does **not** exist on this Mac, so Option B is the working path. (If the user wants the faster Option A, point them at the URL above.)
+
+### Option B — temporary read-only edge function (works today, verified 2026-07-05)
+
+The Supabase CLI is already logged in on this Mac, so edge-function deploys work without any token in `.env`. Deploy a short-lived read-only SQL function from the template next to this skill, run all the session's queries through it, then **delete it — never leave it deployed**.
+
+The template ([query-function-template.ts](query-function-template.ts)) enforces safety in depth: SELECT/WITH-only prefix check, a `READ ONLY` transaction (blocks `WITH ... DELETE` tricks at the Postgres level), a 15s statement timeout, and a per-deploy random secret header so the endpoint isn't usable by anyone else while it exists.
+
+**1. Deploy** (from `nesty-web/` in any checkout; Docker NOT needed thanks to `--use-api`):
+
+```bash
+cd nesty-web
+FN=tmp-analytics-$(openssl rand -hex 2)
+SECRET=$(openssl rand -hex 16)
+mkdir -p "supabase/functions/$FN"
+sed "s/__QUERY_SECRET__/$SECRET/" ../.claude/skills/nesty-analytics/query-function-template.ts > "supabase/functions/$FN/index.ts"
+supabase functions deploy "$FN" --project-ref wopsrjfdaovlyibivijl --workdir "$(pwd)" --use-api
+```
+
+**2. Query** (repeat for as many queries as needed; heredoc avoids SQL quoting problems):
+
+```bash
+ANON=$(grep '^VITE_SUPABASE_ANON_KEY=' "/Users/tomargov/Projects/Babu Media/Nesty/nesty-web/.env.local" | cut -d= -f2)
+curl -s -X POST "https://wopsrjfdaovlyibivijl.supabase.co/functions/v1/$FN" \
+  -H "Authorization: Bearer $ANON" \
+  -H "x-analytics-secret: $SECRET" \
+  -H "Content-Type: application/json" \
+  -d @- <<'EOF'
+{"query": "SELECT COUNT(*) AS users FROM profiles"}
+EOF
+```
+
+Response is `{"rows": [...]}`. Counts and other bigints come back as **strings** (`"471"`, not `471`).
+
+**3. Clean up — never skip, even on error:**
+
+```bash
+supabase functions delete "$FN" --project-ref wopsrjfdaovlyibivijl --workdir "$(pwd)"
+rm -rf "supabase/functions/$FN"
+```
+
+`FN` and `SECRET` are plain shell variables and don't persist between Bash calls — either do deploy+queries+cleanup in one Bash invocation, or note the generated values (the secret is throwaway, fine to keep in conversation) and re-set the variables each call.
+
+### Both options
+
+The SQL goes inside a JSON string: single quotes in SQL are fine, escape double quotes as `\"`, keep the query on one line (or use `\n`).
 
 ## Schema cheat sheet
 
