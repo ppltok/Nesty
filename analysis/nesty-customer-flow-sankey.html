@@ -1,0 +1,759 @@
+<title>Nesty Customer Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Assistant:wght@400;700&display=swap">
+
+<style>
+:root{
+  --bg:#f3f0f4; --surface:#fbfafc; --sunk:#ece7ee;
+  --ink:#1f1b23; --ink2:#585161; --ink3:#8d8698; --rule:#ddd6e0; --rule-soft:#e8e2ea;
+  --ch-fb:#0f8168; --ch-ig:#8c58cc; --ch-go:#a87c14; --ch-fr:#c93f52;
+  --ch-un:#8b8494; --ch-ot:#635c6d;
+  --node:#2c2632; --node-mute:#a49daf; --node-key:#1f1b23;
+  --seq1:#4e3160; --seq2:#8c58cc; --seq3:#c3a8e0;
+  --halo:#fbfafc;
+  --maxw:1560px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16131a; --surface:#1d1922; --sunk:#241f2b;
+    --ink:#f3eff6; --ink2:#b0a8bb; --ink3:#7b7386; --rule:#332c3c; --rule-soft:#2a2432;
+    --ch-fb:#2ba98b; --ch-ig:#a97ce0; --ch-go:#cf9c2b; --ch-fr:#e06274;
+    --ch-un:#8b8494; --ch-ot:#a29aad;
+    --node:#e7e1ec; --node-mute:#5c5468; --node-key:#f3eff6;
+    --seq1:#e0cbf5; --seq2:#a97ce0; --seq3:#6b4b8f;
+    --halo:#1d1922;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16131a; --surface:#1d1922; --sunk:#241f2b;
+  --ink:#f3eff6; --ink2:#b0a8bb; --ink3:#7b7386; --rule:#332c3c; --rule-soft:#2a2432;
+  --ch-fb:#2ba98b; --ch-ig:#a97ce0; --ch-go:#cf9c2b; --ch-fr:#e06274;
+  --ch-un:#8b8494; --ch-ot:#a29aad;
+  --node:#e7e1ec; --node-mute:#5c5468; --node-key:#f3eff6;
+  --seq1:#e0cbf5; --seq2:#a97ce0; --seq3:#6b4b8f;
+  --halo:#1d1922;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Karla","Helvetica Neue",Arial,sans-serif;
+  font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:40px 28px 72px}
+
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:11px; font-weight:500;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--ink3);
+  display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; margin:0;
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ch-fb);display:inline-block;margin-inline-end:7px;vertical-align:1px}
+h1{
+  font-family:"Bricolage Grotesque","Helvetica Neue",sans-serif;
+  font-weight:800; font-variation-settings:"opsz" 84;
+  font-size:clamp(36px,5vw,64px); line-height:.96; letter-spacing:-.03em;
+  margin:18px 0 0; text-wrap:balance; max-width:19ch;
+}
+.thesis{margin:20px 0 0; max-width:64ch; font-size:17.5px; line-height:1.5; color:var(--ink2)}
+.thesis b{color:var(--ink); font-weight:700}
+.heb{font-family:"Assistant",sans-serif; direction:rtl; unicode-bidi:isolate}
+
+.masthead{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:48px; align-items:end; border-bottom:1px solid var(--rule); padding-bottom:28px}
+@media(max-width:900px){.masthead{grid-template-columns:1fr; gap:28px}}
+
+.figs{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; background:var(--rule-soft); border:1px solid var(--rule-soft); margin:0}
+.fig{background:var(--surface); padding:12px 12px 11px}
+.fig dt{font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); margin:0 0 4px}
+.fig dd{margin:0; font-family:"Bricolage Grotesque",sans-serif; font-variation-settings:"opsz" 40; font-weight:800; font-size:26px; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums}
+.fig dd small{display:block; font-family:"Karla",sans-serif; font-weight:400; font-size:11px; letter-spacing:0; color:var(--ink3); margin-top:5px; line-height:1.3}
+.fig.key dd{color:var(--ch-fr)}
+
+.bar{display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; justify-content:space-between; margin:26px 0 12px}
+.chips{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.chips .lbl{font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink3); margin-inline-end:4px}
+.chip{
+  display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+  border:1px solid var(--rule); background:var(--surface); color:var(--ink2);
+  padding:5px 11px 5px 8px; border-radius:2px;
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; font-weight:500; letter-spacing:.02em;
+  transition:border-color .15s, color .15s, background .15s, opacity .15s;
+}
+.chip:hover{border-color:var(--ink3)}
+.chip:focus-visible{outline:2px solid var(--ch-ig); outline-offset:2px}
+.chip .sw{width:11px;height:11px;border-radius:2px;background:currentColor;flex:none}
+.chip[aria-pressed="false"]{opacity:.38}
+.chip[aria-pressed="true"]{border-color:var(--ink3); background:var(--sunk)}
+.chip .nm{color:var(--ink)}
+.chip .n{color:var(--ink3); font-variant-numeric:tabular-nums}
+
+.tools{display:flex; gap:6px; align-items:center}
+.btn{
+  cursor:pointer; border:1px solid var(--rule); background:var(--surface); color:var(--ink2);
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.04em;
+  padding:6px 11px; border-radius:2px; transition:border-color .15s,color .15s;
+}
+.btn:hover{border-color:var(--ink3); color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--ch-ig); outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--ink); color:var(--surface); border-color:var(--ink)}
+
+.frame{position:relative; background:var(--surface); border:1px solid var(--rule); overflow:hidden; touch-action:none}
+.frame svg{display:block; width:100%; height:auto; cursor:grab}
+.frame svg.dragging{cursor:grabbing}
+.hint{
+  position:absolute; right:10px; bottom:9px; z-index:3; pointer-events:none;
+  font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink3); background:var(--surface);
+  padding:3px 7px; border:1px solid var(--rule-soft);
+}
+.zoomer{position:absolute; right:10px; top:10px; z-index:3; display:flex; gap:4px}
+.zoomer .btn{padding:4px 9px; min-width:30px; font-size:13px; line-height:1}
+
+.crumb{
+  min-height:22px; margin:10px 2px 0; font-family:"IBM Plex Mono",monospace;
+  font-size:11.5px; color:var(--ink3); display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+}
+.crumb b{color:var(--ink); font-weight:600}
+.crumb .x{cursor:pointer; border:1px solid var(--rule); background:var(--sunk); color:var(--ink2); padding:2px 8px; border-radius:2px; font:inherit}
+.crumb .x:hover{color:var(--ink); border-color:var(--ink3)}
+
+.col-head{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.15em; fill:var(--ink3)}
+.col-num{font-family:"Bricolage Grotesque",sans-serif; font-variation-settings:"opsz" 14; font-weight:800; font-size:12px; fill:var(--ink3)}
+.nlab{font-family:"Karla",sans-serif; font-size:13px; font-weight:700; fill:var(--ink); paint-order:stroke fill; stroke:var(--halo); stroke-width:3.5px; stroke-linejoin:round}
+.nval{font-family:"IBM Plex Mono",monospace; font-size:11.5px; font-weight:500; fill:var(--ink2); font-variant-numeric:tabular-nums; paint-order:stroke fill; stroke:var(--halo); stroke-width:3.5px; stroke-linejoin:round}
+.nlab.mute,.nval.mute{fill:var(--ink3)}
+.nlab.hero{font-size:14.5px; fill:var(--ch-fr)}
+.inlineval{font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:500; fill:var(--ink3); font-variant-numeric:tabular-nums}
+.rule{stroke:var(--rule-soft); stroke-width:1}
+
+.link{transition:opacity .18s ease, fill-opacity .15s ease}
+.dim{opacity:.1}
+.node-hit{cursor:pointer}
+
+.tip{
+  position:fixed; z-index:40; pointer-events:none; opacity:0; transform:translateY(3px);
+  transition:opacity .12s ease, transform .12s ease;
+  background:var(--ink); color:var(--surface); padding:9px 12px; max-width:290px;
+  border-radius:3px; box-shadow:0 8px 26px rgba(20,14,26,.28);
+}
+.tip.on{opacity:1; transform:translateY(0)}
+.tip .t{font-family:"Karla",sans-serif; font-weight:700; font-size:13.5px; line-height:1.3}
+.tip .v{font-family:"IBM Plex Mono",monospace; font-size:11.5px; opacity:.75; margin-top:4px; font-variant-numeric:tabular-nums}
+.tip .m{font-family:"Karla",sans-serif; font-size:11.5px; opacity:.68; margin-top:6px; line-height:1.35; font-style:italic}
+
+.panels{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:2px; margin-top:44px; background:var(--rule-soft); border:1px solid var(--rule-soft)}
+@media(max-width:900px){.panels{grid-template-columns:1fr}}
+.panel{background:var(--surface); padding:26px 26px 28px}
+.panel h2{font-family:"Bricolage Grotesque",sans-serif; font-variation-settings:"opsz" 24; font-weight:800; font-size:19px; letter-spacing:-.015em; margin:0 0 4px}
+.panel .sub{font-size:13px; color:var(--ink3); margin:0 0 20px; max-width:54ch}
+
+.strip{display:flex; width:100%; height:34px; gap:2px; margin-bottom:14px}
+.strip span{display:block; height:100%}
+.entry-legend{display:grid; grid-template-columns:1fr auto auto; gap:6px 14px; font-size:13px; align-items:baseline}
+.entry-legend .k{display:flex; align-items:center; gap:9px}
+.entry-legend .sw{width:11px;height:11px;border-radius:2px;flex:none}
+.entry-legend .num{font-family:"IBM Plex Mono",monospace; font-size:12.5px; font-variant-numeric:tabular-nums; color:var(--ink2)}
+.entry-legend .pct{font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--ink3); font-variant-numeric:tabular-nums}
+.flag{margin:18px 0 0; padding:12px 14px; background:var(--sunk); border-left:2px solid var(--ch-go); font-size:13px; line-height:1.5; color:var(--ink2)}
+.flag b{color:var(--ink)}
+
+table{width:100%; border-collapse:collapse; font-size:13px}
+th,td{text-align:left; padding:7px 10px 7px 0; border-bottom:1px solid var(--rule-soft)}
+th{font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink3); font-weight:500; padding-bottom:8px}
+td.n{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; text-align:right; color:var(--ink2); padding-right:0}
+td.d{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; text-align:right; padding-right:0; width:78px}
+.up{color:var(--ch-fb)} .flat{color:var(--ink3)} .down{color:var(--ch-fr)}
+tr.mark td{color:var(--ink); font-weight:700}
+tr.mark td.d{color:var(--ch-go)}
+
+.cp{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; background:var(--rule-soft); border:1px solid var(--rule-soft); margin:0}
+.cp div{background:var(--surface); padding:13px 14px}
+.cp dt{font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); margin:0 0 5px}
+.cp dd{margin:0; font-family:"Bricolage Grotesque",sans-serif; font-variation-settings:"opsz" 30; font-weight:800; font-size:22px; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.cp dd em{font-style:normal; font-size:12px; font-weight:400; color:var(--ink3); font-family:"Karla",sans-serif; margin-left:5px}
+
+details{margin-top:44px; border-top:1px solid var(--rule); padding-top:18px}
+summary{cursor:pointer; font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"\25B8  "}
+details[open] summary:before{content:"\25BE  "}
+summary:hover{color:var(--ink)}
+summary:focus-visible{outline:2px solid var(--ch-ig); outline-offset:3px}
+.tablewrap{overflow-x:auto; margin-top:16px}
+.tablewrap table{min-width:760px}
+
+footer{margin-top:40px; border-top:1px solid var(--rule); padding-top:18px; font-size:12.5px; color:var(--ink3); line-height:1.6; max-width:100ch}
+footer b{color:var(--ink2); font-weight:700}
+code{font-family:"IBM Plex Mono",monospace; font-size:.92em; background:var(--sunk); padding:1px 5px; border-radius:2px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <p class="eyebrow"><span><span class="dot"></span>Live query &middot; 23 Aug 2026</span><span>Production Supabase</span><span>n = 669 users</span></p>
+      <h1>669 arrive. 4 leave with a gift.</h1>
+      <p class="thesis">Every registered Nesty user traced across the five decisions that define the product: where she came from, whether she finished onboarding, what she touched, how deep her registry went, and whether anything ever <b>arrived</b>. The river is wide at the source and runs to a thread. <span class="heb">בונים קן, לא מחסן.</span></p>
+    </div>
+    <dl class="figs">
+      <div class="fig"><dt>Registered</dt><dd>669<small>all&nbsp;time</small></dd></div>
+      <div class="fig"><dt>Onboarded</dt><dd>588<small>87.9%</small></dd></div>
+      <div class="fig"><dt>1+ item</dt><dd>321<small>48.0%</small></dd></div>
+      <div class="fig"><dt>Shared it</dt><dd>40<small>6.0%</small></dd></div>
+      <div class="fig key"><dt>Gift record</dt><dd>4<small>0.6% &middot; confirmed in purchases</small></dd></div>
+    </dl>
+  </header>
+
+  <div class="bar">
+    <div class="chips" id="chips"><span class="lbl">Arrival channel</span></div>
+    <div class="tools">
+      <button class="btn" id="cpBtn" aria-pressed="false" title="Overlay the 29 users whose registry has a co-parent attached">Co-parent overlay</button>
+      <button class="btn" id="resetBtn">Reset all</button>
+    </div>
+  </div>
+
+  <div class="frame" id="frame">
+    <div class="zoomer">
+      <button class="btn" id="zin" aria-label="Zoom in">+</button>
+      <button class="btn" id="zout" aria-label="Zoom out">&minus;</button>
+      <button class="btn" id="zfit" aria-label="Reset zoom">fit</button>
+    </div>
+    <div class="hint">scroll to zoom &middot; drag to pan &middot; click a bar to filter</div>
+    <svg id="sankey" viewBox="-16 0 1516 780" aria-label="Sankey diagram of 669 Nesty users flowing through five stages: arrival channel, onboarding, what they touch, registry depth, and outcome. Full figures are in the path table below.">
+      <defs>
+        <pattern id="cpHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="5" height="5" fill="var(--surface)" fill-opacity="0.5"></rect>
+          <line x1="0" y1="0" x2="0" y2="5" stroke="var(--ink)" stroke-width="1.8" stroke-opacity="0.55"></line>
+        </pattern>
+      </defs>
+      <g id="root"></g>
+    </svg>
+  </div>
+  <div class="crumb" id="crumb"></div>
+
+  <section class="panels">
+    <div class="panel">
+      <h2>How the 2,059 items actually get in</h2>
+      <p class="sub">Item-level, not user-level. The <code>added_via</code> field only began recording on 29 May 2026, so half the corpus predates it.</p>
+      <div class="strip" id="entryStrip"></div>
+      <div class="entry-legend" id="entryLegend"></div>
+      <p class="flag"><b>The extension is alive.</b> The 26 Jul vault snapshot recorded <b>zero</b> tracked extension adds and flagged it as a claim needing a direct answer. Today: <b>19 items across 5 registries</b>. Small, but no longer zero &mdash; and instrumentation is no longer the explanation.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Vault snapshot vs. live</h2>
+      <p class="sub">The canonical <code>Live-Snapshot-2026-07-26.md</code> against today's query. Four weeks of drift.</p>
+      <table id="deltaTable"></table>
+      <p class="flag"><b>Four weeks, zero new purchase records.</b> 87 new users, 284 new items, &#8362;311k more registry value &mdash; and <code>purchases</code> has not moved off 39 rows. Every column of the diagram widened except the last one.</p>
+    </div>
+  </section>
+
+  <section class="panels" style="margin-top:2px">
+    <div class="panel" style="grid-column:1/-1">
+      <h2>The co-parent thread</h2>
+      <p class="sub">29 of 560 registries have a second parent attached. Switch on the overlay above to see where they sit &mdash; hatched at the top of every bar, clustered at the deep end of every column.</p>
+      <dl class="cp">
+        <div><dt>Avg items</dt><dd>14.1 <em>vs 3.1 solo</em></dd></div>
+        <div><dt>Avg registry value</dt><dd>&#8362;9,734 <em>vs &#8362;3,082</em></dd></div>
+        <div><dt>Empty registries</dt><dd>27.6% <em>vs 43.5% solo</em></dd></div>
+      </dl>
+      <p class="flag" style="border-left-color:var(--ch-ig)"><b>4.5&times; the items, 3.2&times; the value, 5.2% adoption.</b> 84 invitations sent all-time. This is the widest gap between proven effect and actual usage anywhere in the dataset.</p>
+    </div>
+  </section>
+
+  <details>
+    <summary>Full path table &mdash; every distinct route through the system</summary>
+    <div class="tablewrap"><table id="pathTable"></table></div>
+  </details>
+
+  <footer>
+    <p><b>Sources.</b> Every figure is a live query against production Supabase (<code>wopsrjfdaovlyibivijl</code>) run 23 Aug 2026, cross-read against the <code>Nesty-Obsidian</code> vault (<code>Data/Live-Snapshot-2026-07-26.md</code>, <code>Product/User-Tiers.md</code>, <code>Product/Onboarding-Analysis-2026-06-01.md</code>) and the repo (<code>analysis/run.js</code>, <code>NESTY_DATABASE_SCHEMA.md</code>). Band widths are strictly proportional &mdash; a one-user path is drawn one user wide.</p>
+    <p><b>Definitions and caveats.</b> <i>Arrival channel</i> uses <code>profiles.utm_source</code> where present and the self-reported <code>referral_source</code> otherwise; <b>Unknown</b> means neither exists, which is a measurement gap rather than a channel. 15 profiles satisfy both the Instagram and the Facebook test (a UTM says one, the self-report says the other) and are counted as Instagram here; reversing that order would read Facebook 302 / Instagram 205. Registry value sums to &#8362;1,918,879.77 and is shown rounded. <i>Onboarding</i> is <code>onboarding_completed</code>. <i>Registry depth</i> counts items across every registry a user owns. <i>Something arrived</i> means at least one item with <code>quantity_received &gt; 0</code> &mdash; <b>49 users</b> &mdash; which is the parent's own manual mark, not a verified transaction; only <b>4</b> have a matching row in <code>purchases</code>. The two disagree and neither is measured GMV. Test accounts are included, following the vault's own convention.</p>
+  </footer>
+</div>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* [channel, onboarding, activity, depth, outcome, hasCoParent, users] */
+var PATHS=[
+["Unknown","Dropped","Neither","Zero","Nothing",0,79],
+["Facebook","Onboarded","Checklist only","Zero","Nothing",0,68],
+["Facebook","Onboarded","Neither","Zero","Nothing",0,64],
+["Instagram","Onboarded","Checklist + Registry","Active","Nothing",0,45],
+["Instagram","Onboarded","Checklist only","Zero","Nothing",0,44],
+["Facebook","Onboarded","Checklist + Registry","Started","Nothing",0,37],
+["Instagram","Onboarded","Checklist + Registry","Started","Nothing",0,33],
+["Facebook","Onboarded","Checklist + Registry","Active","Nothing",0,33],
+["Instagram","Onboarded","Neither","Zero","Nothing",0,29],
+["Unknown","Onboarded","Neither","Zero","Nothing",0,27],
+["Instagram","Onboarded","Checklist + Registry","Super","Nothing",0,20],
+["Facebook","Onboarded","Checklist + Registry","Super","Nothing",0,19],
+["Facebook","Onboarded","Registry only","Started","Nothing",0,18],
+["Facebook","Onboarded","Checklist + Registry","Super","Received",0,10],
+["Facebook","Onboarded","Checklist + Registry","Super","Received",1,8],
+["Google","Onboarded","Checklist only","Zero","Nothing",0,8],
+["Instagram","Onboarded","Registry only","Started","Nothing",0,8],
+["Instagram","Onboarded","Checklist + Registry","Super","Received",0,7],
+["Facebook","Onboarded","Registry only","Active","Nothing",0,7],
+["Instagram","Onboarded","Registry only","Active","Nothing",0,6],
+["Friend","Onboarded","Neither","Zero","Nothing",0,5],
+["Facebook","Onboarded","Checklist + Registry","Super","Shared",0,5],
+["Instagram","Onboarded","Checklist + Registry","Active","Received",0,5],
+["Unknown","Onboarded","Checklist + Registry","Started","Nothing",0,4],
+["Instagram","Onboarded","Checklist + Registry","Super","Shared",0,4],
+["Other","Onboarded","Checklist only","Zero","Nothing",0,4],
+["Instagram","Onboarded","Checklist + Registry","Super","Received",1,3],
+["Facebook","Onboarded","Checklist + Registry","Active","Received",0,3],
+["Instagram","Onboarded","Registry only","Super","Nothing",0,3],
+["Facebook","Onboarded","Checklist + Registry","Started","Received",0,3],
+["Other","Onboarded","Checklist + Registry","Active","Nothing",0,2],
+["Friend","Onboarded","Checklist + Registry","Super","Nothing",0,2],
+["Google","Onboarded","Checklist + Registry","Super","Nothing",0,2],
+["Google","Onboarded","Checklist + Registry","Super","Received",0,2],
+["Google","Onboarded","Neither","Zero","Nothing",0,2],
+["Google","Onboarded","Registry only","Started","Nothing",0,2],
+["Facebook","Onboarded","Neither","Zero","Nothing",1,2],
+["Instagram","Onboarded","Checklist + Registry","Active","Nothing",1,2],
+["Facebook","Onboarded","Checklist + Registry","Started","Shared",0,2],
+["Instagram","Onboarded","Registry only","Super","Received",0,2],
+["Other","Onboarded","Neither","Zero","Nothing",0,2],
+["Unknown","Dropped","Checklist only","Zero","Nothing",0,2],
+["Facebook","Onboarded","Checklist + Registry","Active","Nothing",1,2],
+["Unknown","Onboarded","Neither","Zero","Shared",0,2],
+["Instagram","Onboarded","Checklist + Registry","Started","Shared",0,1],
+["Facebook","Onboarded","Checklist + Registry","Super","Shared",1,1],
+["Instagram","Onboarded","Checklist + Registry","Super","Nothing",1,1],
+["Google","Onboarded","Checklist + Registry","Active","Received",0,1],
+["Google","Onboarded","Checklist + Registry","Active","Nothing",0,1],
+["Friend","Onboarded","Neither","Zero","Shared",0,1],
+["Facebook","Onboarded","Registry only","Super","Nothing",0,1],
+["Instagram","Onboarded","Checklist only","Zero","Nothing",1,1],
+["Friend","Onboarded","Checklist only","Zero","Shared",0,1],
+["Instagram","Onboarded","Neither","Zero","Nothing",1,1],
+["Instagram","Onboarded","Neither","Zero","Shared",0,1],
+["Instagram","Onboarded","Neither","Zero","Shared",1,1],
+["Friend","Onboarded","Checklist only","Zero","Nothing",0,1],
+["Facebook","Onboarded","Checklist + Registry","Started","Nothing",1,1],
+["Friend","Onboarded","Checklist + Registry","Super","Received",0,1],
+["Unknown","Onboarded","Checklist + Registry","Super","Received",1,1],
+["Instagram","Onboarded","Registry only","Super","Shared",1,1],
+["Facebook","Onboarded","Registry only","Active","Shared",0,1],
+["Other","Onboarded","Checklist + Registry","Super","Nothing",0,1],
+["Friend","Onboarded","Checklist + Registry","Started","Nothing",0,1],
+["Other","Onboarded","Checklist only","Zero","Shared",1,1],
+["Unknown","Onboarded","Registry only","Active","Nothing",1,1],
+["Facebook","Onboarded","Registry only","Active","Received",0,1],
+["Google","Onboarded","Checklist only","Zero","Nothing",1,1],
+["Other","Onboarded","Registry only","Active","Nothing",0,1],
+["Unknown","Onboarded","Registry only","Super","Received",0,1],
+["Friend","Onboarded","Checklist + Registry","Active","Nothing",0,1],
+["Unknown","Onboarded","Checklist + Registry","Active","Nothing",0,1],
+["Google","Onboarded","Checklist + Registry","Started","Nothing",0,1],
+["Instagram","Onboarded","Checklist + Registry","Active","Shared",0,1],
+["Facebook","Onboarded","Checklist only","Zero","Nothing",1,1],
+["Instagram","Onboarded","Checklist + Registry","Started","Received",0,1]
+];
+var TOTAL=PATHS.reduce(function(s,p){return s+p[6];},0);
+
+var CHANNELS=[
+ {k:"Facebook", v:"--ch-fb", n:287},
+ {k:"Instagram",v:"--ch-ig", n:220},
+ {k:"Unknown",  v:"--ch-un", n:118},
+ {k:"Google",   v:"--ch-go", n:20},
+ {k:"Friend",   v:"--ch-fr", n:13},
+ {k:"Other",    v:"--ch-ot", n:11}
+];
+var CHCOLOR={}; CHANNELS.forEach(function(c){CHCOLOR[c.k]="var("+c.v+")";});
+
+var COLUMNS=[
+ {title:"HOW SHE ARRIVES",  order:["Facebook","Instagram","Google","Friend","Other","Unknown"]},
+ {title:"ONBOARDING",       order:["Onboarded","Dropped"]},
+ {title:"WHAT SHE TOUCHES", order:["Checklist + Registry","Registry only","Checklist only","Neither"]},
+ {title:"REGISTRY DEPTH",   order:["Super","Active","Started","Zero"]},
+ {title:"WHAT CAME OF IT",  order:["Received","Shared","Nothing"]}
+];
+var SHORT=["Channel","Onboarding","Touched","Depth","Outcome"];
+var LABEL={
+ "Dropped":"Left mid-onboarding",
+ "Super":"Super · 5+ items", "Active":"Active · 2–4 items",
+ "Started":"Started · 1 item", "Zero":"Zero items",
+ "Received":"Something arrived", "Shared":"Shared, nothing came", "Nothing":"Never left the app"
+};
+var NOTE={
+ "Unknown":"No UTM tag and no self-reported source. A tracking gap, not a channel.",
+ "Friend":"Word of mouth. 13 people out of 669 — the whole viral loop.",
+ "Other":"Tagged, but not one of the four named channels.",
+ "Onboarded":"Finished the flow. Says nothing about whether she ever came back.",
+ "Dropped":"Signed up, never finished. Still occupies a row in profiles.",
+ "Checklist + Registry":"Used the planning tool and put at least one thing on the registry.",
+ "Registry only":"Went straight to adding items, skipped the checklist entirely.",
+ "Checklist only":"Planned, then never put anything on the registry. The single biggest leak.",
+ "Neither":"No checklist row, no registry item. Signed up and vanished.",
+ "Zero":"Onboarding no longer forces an item, so this is real abandonment.",
+ "Started":"One item. In practice that is often the onboarding tax, not a choice.",
+ "Active":"Two to four items. Item #1 is a tax, item #2 is a decision.",
+ "Super":"Five or more. Treats Nesty as a real planning tool.",
+ "Received":"At least one item marked quantity_received > 0 — the parent's own mark. Only 4 of these have a purchases row behind them.",
+ "Shared":"Sent the link out. Nothing came back.",
+ "Nothing":"Never shared, never received. 89% of everyone who ever signed up."
+};
+
+var ENTRY=[
+ {label:"Typed in by hand",        n:642,  c:"var(--seq1)"},
+ {label:"Pasted a product URL",    n:366,  c:"var(--seq2)"},
+ {label:"Chrome extension",        n:19,   c:"var(--seq3)"},
+ {label:"Added before tracking existed", n:1032, c:"var(--node-mute)"}
+];
+var DELTAS=[
+ ["Registered users",582,669],["Completed onboarding",519,588],["Used the checklist",348,400],
+ ["1+ registry item",279,321],["5+ items",81,95],["Shared the registry",34,40],
+ ["Registries with a co-parent",25,29],["Items on registries",1775,2059],
+ ["Registry value (₪)",1608143,1918880],["Chrome-extension items",0,19],
+ ["Rows in purchases",39,39]
+];
+
+var SVGNS="http://www.w3.org/2000/svg";
+function el(t,a){var n=document.createElementNS(SVGNS,t);for(var k in a)n.setAttribute(k,a[k]);return n;}
+function fmt(n){return n.toLocaleString("en-US");}
+var DENOM=TOTAL;
+function pct(n){var v=n/DENOM*100;return (v<10?v.toFixed(1):v.toFixed(0))+"%";}
+function pctAll(n){var v=n/TOTAL*100;return (v<10?v.toFixed(1):v.toFixed(0))+"%";}
+function disp(k){return LABEL[k]||k;}
+
+var state={channels:{}, pin:{}, coparent:false};
+CHANNELS.forEach(function(c){state.channels[c.k]=true;});
+function chanOn(){return CHANNELS.filter(function(c){return state.channels[c.k];});}
+function activePaths(){
+  return PATHS.filter(function(p){
+    if(!state.channels[p[0]])return false;
+    for(var c in state.pin){ if(p[+c]!==state.pin[c])return false; }
+    return true;
+  });
+}
+
+var VBX=-16, W=1516, H=780, TOP=96, BOT=30, NW=13, GAP=15;
+var COLX=[132,447,762,1052,1298];
+var PLOT=H-TOP-BOT;
+
+function build(){
+  var paths=activePaths();
+  DENOM=0; paths.forEach(function(p){DENOM+=p[6];}); if(!DENOM)DENOM=TOTAL;
+  var nodes=COLUMNS.map(function(col,ci){
+    var m={};
+    paths.forEach(function(p){m[p[ci]]=(m[p[ci]]||0)+p[6];});
+    return col.order.filter(function(k){return m[k]>0;}).map(function(k){
+      var cp=0;
+      paths.forEach(function(p){ if(p[ci]===k&&p[5])cp+=p[6]; });
+      return {col:ci,key:k,value:m[k],cp:cp};
+    });
+  });
+  var links=[];
+  for(var ci=0;ci<4;ci++){
+    var m={};
+    paths.forEach(function(p){
+      var id=ci+"|"+p[ci]+"|"+p[ci+1]+"|"+p[0];
+      m[id]=(m[id]||0)+p[6];
+    });
+    Object.keys(m).forEach(function(id){
+      var q=id.split("|");
+      links.push({col:+q[0],s:q[1],t:q[2],ch:q[3],value:m[id]});
+    });
+  }
+  var scale=Infinity;
+  nodes.forEach(function(col){
+    var tot=0; col.forEach(function(n){tot+=n.value;});
+    var avail=PLOT-(col.length-1)*GAP;
+    if(tot>0) scale=Math.min(scale,avail/tot);
+  });
+  nodes.forEach(function(col){
+    var y=TOP;
+    col.forEach(function(n){ n.x=COLX[n.col]; n.y=y; n.h=n.value*scale; y+=n.h+GAP; });
+  });
+  function find(ci,k){var r=null;nodes[ci].forEach(function(n){if(n.key===k)r=n;});return r;}
+  var chOrder={}; COLUMNS[0].order.forEach(function(k,i){chOrder[k]=i;});
+  for(var c2=0;c2<4;c2++){
+    (function(ci){
+      nodes[ci].forEach(function(n){
+        var out=links.filter(function(l){return l.col===ci&&l.s===n.key;})
+          .sort(function(a,b){return (COLUMNS[ci+1].order.indexOf(a.t)-COLUMNS[ci+1].order.indexOf(b.t))||(chOrder[a.ch]-chOrder[b.ch]);});
+        var y=n.y; out.forEach(function(l){l.sy=y; l.sh=l.value*scale; y+=l.sh;});
+      });
+      nodes[ci+1].forEach(function(n){
+        var inn=links.filter(function(l){return l.col===ci&&l.t===n.key;})
+          .sort(function(a,b){return (COLUMNS[ci].order.indexOf(a.s)-COLUMNS[ci].order.indexOf(b.s))||(chOrder[a.ch]-chOrder[b.ch]);});
+        var y=n.y; inn.forEach(function(l){l.ty=y; l.th=l.value*scale; y+=l.th;});
+      });
+    })(c2);
+  }
+  links.forEach(function(l){ l.x0=find(l.col,l.s).x+NW; l.x1=find(l.col+1,l.t).x; });
+  return {nodes:nodes,links:links,scale:scale};
+}
+
+function ribbon(l){
+  var c=0.5, cx0=l.x0+(l.x1-l.x0)*c, cx1=l.x1-(l.x1-l.x0)*c;
+  return "M"+l.x0+","+l.sy+
+         "C"+cx0+","+l.sy+" "+cx1+","+l.ty+" "+l.x1+","+l.ty+
+         "L"+l.x1+","+(l.ty+l.th)+
+         "C"+cx1+","+(l.ty+l.th)+" "+cx0+","+(l.sy+l.sh)+" "+l.x0+","+(l.sy+l.sh)+"Z";
+}
+
+var svg=document.getElementById("sankey");
+var root=document.getElementById("root");
+var tip=document.getElementById("tip");
+var hoverKey=null;
+
+function showTip(e,title,val,note){
+  var h='<div class="t"></div><div class="v"></div>'+(note?'<div class="m"></div>':'');
+  tip.innerHTML=h;
+  tip.querySelector(".t").textContent=title;
+  tip.querySelector(".v").textContent=val;
+  if(note)tip.querySelector(".m").textContent=note;
+  tip.classList.add("on"); moveTip(e);
+}
+function moveTip(e){
+  var r=tip.getBoundingClientRect();
+  var x=e.clientX+16, y=e.clientY+16;
+  if(x+r.width>window.innerWidth-10)x=e.clientX-r.width-16;
+  if(y+r.height>window.innerHeight-10)y=e.clientY-r.height-16;
+  tip.style.left=Math.max(6,x)+"px"; tip.style.top=Math.max(6,y)+"px";
+}
+function hideTip(){tip.classList.remove("on");}
+
+function render(){
+  var M=build();
+  while(root.firstChild)root.removeChild(root.firstChild);
+
+  COLUMNS.forEach(function(c,i){
+    var g=el("g",{});
+    var num=el("text",{x:COLX[i],y:48,"class":"col-num"}); num.textContent=(i+1);
+    var t=el("text",{x:COLX[i]+15,y:48,"class":"col-head"}); t.textContent=c.title;
+    var tot=0; M.nodes[i].forEach(function(n){tot+=n.value;});
+    var v=el("text",{x:COLX[i]+15,y:66,"class":"col-head"});
+    v.textContent=fmt(tot)+" USERS";
+    g.appendChild(num);g.appendChild(t);g.appendChild(v);
+    g.appendChild(el("line",{x1:COLX[i],y1:78,x2:COLX[i]+(i===4?170:255),y2:78,"class":"rule"}));
+    root.appendChild(g);
+  });
+
+  var gLinks=el("g",{});
+  M.links.slice().sort(function(a,b){return b.value-a.value;}).forEach(function(l){
+    var p=el("path",{d:ribbon(l),fill:CHCOLOR[l.ch],"fill-opacity":"0.4","class":"link",stroke:"none"});
+    p.setAttribute("data-id",l.col+"|"+l.s+"|"+l.t+"|"+l.ch);
+    p.addEventListener("pointerenter",function(e){
+      p.setAttribute("fill-opacity","0.78");
+      showTip(e, l.ch+"  →  "+disp(l.s)+"  →  "+disp(l.t),
+        fmt(l.value)+" users  ·  "+pct(l.value)+" of the "+fmt(DENOM)+" shown");
+    });
+    p.addEventListener("pointermove",moveTip);
+    p.addEventListener("pointerleave",function(){p.setAttribute("fill-opacity","0.4");hideTip();});
+    gLinks.appendChild(p);
+  });
+  root.appendChild(gLinks);
+
+  var gNodes=el("g",{});
+  M.nodes.forEach(function(col,ci){
+    col.forEach(function(n){
+      var g=el("g",{});
+      var muted=["Zero","Nothing","Neither","Dropped"].indexOf(n.key)>=0;
+      var fill = ci===0 ? CHCOLOR[n.key]
+               : (n.key==="Received" ? "var(--node-key)"
+               : (muted ? "var(--node-mute)" : "var(--node)"));
+      g.appendChild(el("rect",{x:n.x,y:n.y,width:NW,height:Math.max(n.h,1.5),fill:fill,rx:1}));
+      if(state.coparent&&n.cp>0){
+        g.appendChild(el("rect",{x:n.x,y:n.y,width:NW,height:Math.max(n.cp*M.scale,2),fill:"url(#cpHatch)",rx:1}));
+      }
+      var right = ci!==0;
+      var lx = right ? n.x+NW+9 : n.x-9;
+      var anchor = right ? "start" : "end";
+      var mid = n.y+n.h/2;
+      var dimText = muted || n.key==="Unknown";
+      var hero = n.key==="Received";
+      var tight = n.h<34 && ci===0;
+      var compact = n.h<34 && ci!==0;
+      var t1=el("text",{x:lx,y:tight?mid+4:(compact?mid-7:mid-1),"text-anchor":anchor,"class":"nlab"+(dimText?" mute":"")+(hero?" hero":"")});
+      var t2=null;
+      if(tight){
+        var tsp=document.createElementNS(SVGNS,"tspan");
+        tsp.textContent=disp(n.key);
+        var tsp2=document.createElementNS(SVGNS,"tspan");
+        tsp2.setAttribute("class","inlineval");
+        tsp2.textContent="   "+fmt(n.value)+"  ·  "+pct(n.value);
+        t1.appendChild(tsp); t1.appendChild(tsp2);
+      } else {
+        t1.textContent=disp(n.key);
+        t2=el("text",{x:lx,y:compact?mid+8:mid+14,"text-anchor":anchor,"class":"nval"+(dimText?" mute":"")});
+        t2.textContent=fmt(n.value)+"  ·  "+pct(n.value);
+      }
+      g.appendChild(t1); if(t2)g.appendChild(t2);
+
+      var hit=el("rect",{x:n.x-5,y:n.y-3,width:NW+10,height:Math.max(n.h,1.5)+6,fill:"transparent","class":"node-hit",tabindex:"0",role:"button"});
+      hit.setAttribute("aria-label",disp(n.key)+", "+n.value+" users. Activate to isolate paths through it.");
+      function enter(e){
+        hoverKey=ci+" "+n.key; applyDim();
+        showTip(e,disp(n.key),
+          fmt(n.value)+" users  ·  "+pct(n.value)+" of the "+fmt(DENOM)+" shown"+(DENOM!==TOTAL?"  ·  "+pctAll(n.value)+" of all 669":"")+(state.coparent&&n.cp?"  ·  "+n.cp+" with co-parent":""),
+          NOTE[n.key]);
+      }
+      function leave(){hoverKey=null;applyDim();hideTip();}
+      hit.addEventListener("pointerenter",enter);
+      hit.addEventListener("pointermove",moveTip);
+      hit.addEventListener("pointerleave",leave);
+      hit.addEventListener("focus",function(){hoverKey=ci+" "+n.key;applyDim();});
+      hit.addEventListener("blur",leave);
+      hit.addEventListener("click",function(){togglePin(ci,n.key);});
+      hit.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();togglePin(ci,n.key);}});
+      g.appendChild(hit);
+      gNodes.appendChild(g);
+    });
+  });
+  root.appendChild(gNodes);
+  applyDim();
+  drawCrumb();
+}
+
+function applyDim(){
+  var paths=root.querySelectorAll("path.link");
+  var i;
+  if(!hoverKey){ for(i=0;i<paths.length;i++)paths[i].classList.remove("dim"); return; }
+  var q=hoverKey.split(" "), c=+q[0], key=q[1];
+  var keep={};
+  activePaths().forEach(function(p){
+    if(p[c]!==key)return;
+    for(var j=0;j<4;j++)keep[j+"|"+p[j]+"|"+p[j+1]+"|"+p[0]]=1;
+  });
+  for(i=0;i<paths.length;i++){
+    paths[i].classList.toggle("dim",!keep[paths[i].getAttribute("data-id")]);
+  }
+}
+
+function togglePin(ci,key){
+  if(state.pin[ci]===key) delete state.pin[ci]; else state.pin[ci]=key;
+  hoverKey=null; hideTip(); render();
+}
+
+function drawCrumb(){
+  var c=document.getElementById("crumb");
+  var keys=Object.keys(state.pin);
+  var off=CHANNELS.length-chanOn().length;
+  var cpNote = state.coparent ? '<span>Hatched section of each bar = users with a co-parent (29 total).</span>' : '';
+  if(!keys.length&&!off){
+    c.innerHTML='<span>All 669 users shown. Hover a bar to trace its full path; click to isolate it.</span>'+cpNote;
+    return;
+  }
+  var n=0; activePaths().forEach(function(p){n+=p[6];});
+  var h='<span>Filtered to <b>'+fmt(n)+'</b> of 669 users ('+pctAll(n)+')</span>';
+  keys.forEach(function(k){
+    h+='<button class="x" data-pin="'+k+'">'+SHORT[+k]+": "+disp(state.pin[k])+' ✕</button>';
+  });
+  if(off)h+='<span>channels: <b>'+chanOn().map(function(x){return x.k;}).join(", ")+'</b></span>';
+  c.innerHTML=h+cpNote;
+  var bs=c.querySelectorAll("[data-pin]");
+  for(var i=0;i<bs.length;i++){
+    (function(b){b.addEventListener("click",function(){delete state.pin[b.getAttribute("data-pin")];render();});})(bs[i]);
+  }
+}
+
+var chips=document.getElementById("chips");
+CHANNELS.forEach(function(ch){
+  var b=document.createElement("button");
+  b.className="chip"; b.setAttribute("aria-pressed","true"); b.style.color=CHCOLOR[ch.k];
+  b.innerHTML='<span class="sw"></span><span class="nm">'+ch.k+'</span><span class="n">'+ch.n+'</span>';
+  b.addEventListener("click",function(){
+    if(state.channels[ch.k]){ if(chanOn().length===1)return; state.channels[ch.k]=false; }
+    else state.channels[ch.k]=true;
+    b.setAttribute("aria-pressed",state.channels[ch.k]?"true":"false");
+    render();
+  });
+  chips.appendChild(b);
+});
+document.getElementById("cpBtn").addEventListener("click",function(){
+  state.coparent=!state.coparent; this.setAttribute("aria-pressed",state.coparent?"true":"false"); render();
+});
+document.getElementById("resetBtn").addEventListener("click",function(){
+  CHANNELS.forEach(function(c){state.channels[c.k]=true;});
+  state.pin={}; state.coparent=false;
+  var cs=document.querySelectorAll(".chip");
+  for(var i=0;i<cs.length;i++)cs[i].setAttribute("aria-pressed","true");
+  document.getElementById("cpBtn").setAttribute("aria-pressed","false");
+  zoomTo(1,0,0); render();
+});
+
+var k=1,tx=0,ty=0;
+function zoomTo(nk,nx,ny){k=nk;tx=nx;ty=ny;root.setAttribute("transform","translate("+tx+","+ty+") scale("+k+")");}
+function ptIn(e){
+  var r=svg.getBoundingClientRect();
+  return {x:VBX+(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H};
+}
+svg.addEventListener("wheel",function(e){
+  e.preventDefault();
+  var p=ptIn(e);
+  var f=Math.exp(-e.deltaY*0.0016);
+  var nk=Math.min(10,Math.max(0.6,k*f));
+  zoomTo(nk, p.x-(p.x-tx)*(nk/k), p.y-(p.y-ty)*(nk/k));
+},{passive:false});
+var drag=null;
+svg.addEventListener("pointerdown",function(e){
+  if(e.target.getAttribute && e.target.getAttribute("class")==="node-hit")return;
+  drag={x:e.clientX,y:e.clientY,tx:tx,ty:ty}; svg.classList.add("dragging");
+  try{svg.setPointerCapture(e.pointerId);}catch(err){}
+});
+svg.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  var r=svg.getBoundingClientRect();
+  zoomTo(k, drag.tx+(e.clientX-drag.x)/r.width*W, drag.ty+(e.clientY-drag.y)/r.height*H);
+});
+["pointerup","pointercancel"].forEach(function(t){
+  svg.addEventListener(t,function(){drag=null;svg.classList.remove("dragging");});
+});
+function zStep(f){var nk=Math.min(10,Math.max(0.6,k*f)); var cx=VBX+W/2, cy=H/2; zoomTo(nk, cx-(cx-tx)*(nk/k), cy-(cy-ty)*(nk/k));}
+document.getElementById("zin").addEventListener("click",function(){zStep(1.3);});
+document.getElementById("zout").addEventListener("click",function(){zStep(1/1.3);});
+document.getElementById("zfit").addEventListener("click",function(){zoomTo(1,0,0);});
+
+(function(){
+  var tot=0; ENTRY.forEach(function(e){tot+=e.n;});
+  var strip=document.getElementById("entryStrip");
+  var leg=document.getElementById("entryLegend");
+  ENTRY.forEach(function(e){
+    var s=document.createElement("span");
+    s.style.flex=e.n; s.style.background=e.c; s.style.minWidth="3px";
+    s.title=e.label+": "+fmt(e.n);
+    strip.appendChild(s);
+    leg.insertAdjacentHTML("beforeend",
+      '<div class="k"><span class="sw" style="background:'+e.c+'"></span>'+e.label+'</div>'+
+      '<div class="num">'+fmt(e.n)+'</div><div class="pct">'+(e.n/tot*100).toFixed(1)+'%</div>');
+  });
+})();
+
+(function(){
+  var t=document.getElementById("deltaTable");
+  var h='<thead><tr><th>Measure</th><th style="text-align:right">26 Jul</th><th style="text-align:right">23 Aug</th><th style="text-align:right">Delta</th></tr></thead><tbody>';
+  DELTAS.forEach(function(row){
+    var d=row[2]-row[1];
+    var cls=d>0?"up":(d<0?"down":"flat");
+    var mark=(row[0]==="Chrome-extension items"||row[0]==="Rows in purchases")?' class="mark"':'';
+    h+='<tr'+mark+'><td>'+row[0]+'</td><td class="n">'+fmt(row[1])+'</td><td class="n">'+fmt(row[2])+'</td>'+
+       '<td class="d '+cls+'">'+(d>0?"+":"")+fmt(d)+'</td></tr>';
+  });
+  t.innerHTML=h+'</tbody>';
+})();
+
+(function(){
+  var t=document.getElementById("pathTable");
+  var h='<thead><tr><th>Channel</th><th>Onboarding</th><th>Touched</th><th>Depth</th><th>Outcome</th><th>Co-parent</th><th style="text-align:right">Users</th></tr></thead><tbody>';
+  PATHS.forEach(function(p){
+    h+='<tr><td>'+p[0]+'</td><td>'+disp(p[1])+'</td><td>'+p[2]+'</td><td>'+disp(p[3])+'</td><td>'+disp(p[4])+'</td><td>'+(p[5]?"yes":"—")+'</td><td class="n">'+p[6]+'</td></tr>';
+  });
+  t.innerHTML=h+'</tbody>';
+})();
+
+render();
+})();
+</script>

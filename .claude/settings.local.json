@@ -23,7 +23,29 @@
       "Bash(npm install)",
       "Bash(sips:*)",
       "Bash(curl:*)",
-      "Bash(npx vite build:*)"
+      "Bash(npx vite build:*)",
+      "Bash(supabase projects:*)",
+      "Bash(supabase db:*)",
+      "Bash(supabase --help)",
+      "Bash(supabase inspect:*)",
+      "Read(//Users/tomargov/**)",
+      "Read(//Users/tomargov/.supabase/**)",
+      "Bash(security find-generic-password:*)",
+      "Bash(grep -n \"FOOTER\\\\|generateWeeklyEmailHtml\\\\|return \\\\`\" \"/Users/tomargov/Projects/Babu Media/Nesty/nesty-web/supabase/functions/send-weekly-emails/index.ts\")",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(awk 'NR>=80 && NR<=120 {print NR\": \"$0}' \"/Users/tomargov/Projects/Babu Media/Nesty/nesty-web/supabase/functions/send-email/index.ts\")",
+      "Bash(supabase --workdir \"/Users/tomargov/Projects/Babu Media/Nesty/nesty-web\" functions deploy unsubscribe send-weekly-emails send-nudge-emails send-feature-drop send-email check-prices --project-ref wopsrjfdaovlyibivijl)",
+      "Bash(gh run *)",
+      "Bash(gh api *)",
+      "Bash(gh workflow *)",
+      "Bash(python3 -c ' *)",
+      "Read(//tmp/**)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(grep -A 2 \"^\\\\s*'.*': {$\" \"/Users/tomargov/Projects/Babu Media/Nesty/nesty-web/src/data/categories.ts\")",
+      "Bash(awk '/'\\\\''__TRACKED_VAR__'\\\\'':/{found=1} found && /type:/{print; exit}' src/data/categories.ts)",
+      "Bash(npx supabase *)",
+      "mcp__eceb7960-2532-403d-93f6-9c1e77aca7ab__execute_sql"
     ]
   }
 }

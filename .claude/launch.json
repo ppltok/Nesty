@@ -1,0 +1,39 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nesty-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "nesty-web"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "nesty-dashboard",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "nesty-dashboard"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "plan-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8790",
+        "--directory",
+        "/private/tmp/claude-501/-Users-tomargov-Projects-Babu-Media-Nesty/55e275aa-3aba-4f4d-9a15-d9daeb97c964/scratchpad"
+      ],
+      "port": 8790
+    }
+  ]
+}

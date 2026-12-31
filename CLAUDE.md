@@ -18,7 +18,7 @@ Nesty is an Israeli baby registry platform with two pieces:
 
 Full brand kit, design system, and ad copy in `Nesty-Obsidian/Brand/` (`Brand-Voice-Guide.md`, `Brand-Kit.md`, `Design-System.md`, `Ad-Copy-Bank.md`). **Read those before writing UI code or user-facing copy** — the rules below are just the trigger list to catch obvious misses.
 
-**Voice in one line:** Nesty sounds like *your cool older sister who already had a baby* — warm, dugri, Israeli, never salesy. Tagline: בונים קן, לא מחסן.
+**Voice in one line:** Nesty sounds like *your cool older sister who already had a baby* — warm, dugri, Israeli, never salesy. 
 
 **The 4-question voice test — run before shipping any copy:**
 1. Would a cool older sister say this? If not — rewrite.
@@ -26,7 +26,7 @@ Full brand kit, design system, and ad copy in `Nesty-Obsidian/Brand/` (`Brand-Vo
 3. Is there real emotion behind it, or just functional? If functional — add warmth.
 4. Would I be annoyed seeing this? If yes — dial it back.
 
-**Forbidden words ❌:** רכישה / קנייה / הזמנה (we're not a store) · מבצע / הנחה (not our business) · חובה / דחוף (no pressure) · "האפליקציה שלנו" (just say "Nesty") · aggressive CTAs ("קני עכשיו!", "מוגבל בזמן!").
+**Forbidden words ❌:** רכישה / קנייה / הזמנה (we're not a store) · מבצע / הנחה (not our business) · חובה / דחוף (no pressure) · "האפליקציה שלנו" (just say "Nesty")
 
 **Hebrew defaults:** feminine singular (`את`); short sentences (≤15 words); everyday Hebrew, not literary; "Nesty" stays English even in Hebrew text.
 
